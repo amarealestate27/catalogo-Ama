@@ -424,7 +424,18 @@ button {
   font-size: 9px;
   letter-spacing: 1px;
 }
-
+.duration-label {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  padding: 9px 13px;
+  background: #594331;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  z-index: 2;
+}
 .property-body {
   padding: 24px;
 }
