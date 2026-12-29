@@ -227,10 +227,13 @@ function render() {
               style="background-image:url('${esc(firstImage)}')"
             >
 
-              ${property.badge
-                ? `<span class="tag">${esc(property.badge)}</span>`
-                : ""}
+              ${durationLabel
+  ? `<span class="duration-label">${durationLabel.includes("LARGO PLAZO") ? "LARGO PLAZO" : "VENTA"}</span>`
+  : ""}
 
+${property.badge
+  ? `<span class="tag">${esc(property.badge)}</span>`
+  : ""}
               ${images.length > 1
                 ? `
                   <button type="button" class="gallery-arrow gallery-prev" aria-label="Foto anterior">‹</button>
