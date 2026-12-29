@@ -8,7 +8,10 @@ const hasConfig =
   !cfg.SUPABASE_ANON_KEY.includes("TU_CLAVE");
 
 const db = hasConfig
-  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(
+      cfg.SUPABASE_URL,
+      cfg.SUPABASE_ANON_KEY
+    )
   : null;
 
 const $ = id => document.getElementById(id);
@@ -32,59 +35,71 @@ $("year").textContent = new Date().getFullYear();
 
 $("generalWhatsApp").href =
   `https://wa.me/${cfg.WHATSAPP || ""}?text=${encodeURIComponent(
-    "Hola AMA Real Estate, estoy buscando una propiedad en renta."
+    "Hola AMA Real Estate, estoy buscando una propiedad en Tulum."
   )}`;
 
 $("amenityFilters").innerHTML = amenitiesList
-  .map(a => `<button class="amenity" data-a="${a}">${a}</button>`)
+  .map(a => `<button type="button" class="amenity" data-a="${a}">${a}</button>`)
   .join("");
 
 $("amenityFilters").addEventListener("click", e => {
-  const b = e.target.closest("[data-a]");
-  if (!b) return;
+  const button = e.target.closest("[data-a]");
+  if (!button) return;
 
-  const a = b.dataset.a;
+  const amenity = button.dataset.a;
 
-  activeAmenities.has(a)
-    ? activeAmenities.delete(a)
-    : activeAmenities.add(a);
+  if (activeAmenities.has(amenity)) {
+    activeAmenities.delete(amenity);
+  } else {
+    activeAmenities.add(amenity);
+  }
 
-  b.classList.toggle("active");
+  button.classList.toggle("active");
   render();
 });
 
-function money(n) {
-  return Number(n || 0).toLocaleString("es-MX", {
+function money(value) {
+  return Number(value || 0).toLocaleString("es-MX", {
     style: "currency",
     currency: "MXN",
     maximumFractionDigits: 0
   });
 }
 
-function esc(s = "") {
-  return String(s).replace(/[&<>"']/g, c => ({
+function esc(value = "") {
+  return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  }[c]));
+  })[character]);
+}
+
+function norm(value) {
+  return String(value || "").trim().toLowerCase();
 }
 
 function imageUrl(url) {
   if (!url) return "";
 
-  const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  const match = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
 
-  return m
-    ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000`
+  return match
+    ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`
     : url;
+}
+
+function isPetFriendly(property) {
+  return (property.amenities || []).some(
+    amenity => norm(amenity) === "pet friendly"
+  );
 }
 
 async function load() {
   if (!db) {
     $("cards").innerHTML =
-      '<div class="empty">Falta conectar Supabase. Revisá la configuración.</div>';
+      '<div class="empty">El catálogo está preparado. Revisá la configuración de Supabase en config.js.</div>';
 
     $("resultsCount").textContent = "Configuración pendiente";
     return;
@@ -98,6 +113,8 @@ async function load() {
   if (error) {
     $("cards").innerHTML =
       `<div class="empty">No se pudieron cargar las propiedades: ${esc(error.message)}</div>`;
+
+    $("resultsCount").textContent = "Error al cargar";
     return;
   }
 
@@ -106,44 +123,68 @@ async function load() {
 }
 
 function render() {
-  const term = $("search").value.toLowerCase();
-  const zone = $("zone").value.toLowerCase();
+  const zone = norm($("zone").value);
   const bedrooms = $("bedroomsFilter").value;
   const kind = $("kind").value;
-  const max = Number($("maxPrice").value || Infinity);
+  const operation = $("operation").value;
+  const maxPrice = $("maxPrice").value;
   const pet = $("petFriendly").value;
 
-  const norm = s => String(s || "").trim().toLowerCase();
+  let list = properties.filter(property => {
+    const propertyOperation = property.operation || "renta";
+    const friendly = isPetFriendly(property);
+    const price = Number(property.price || 0);
 
-  let list = properties.filter(p =>
-    (showRented
-      ? p.status === "rented"
-      : p.status === "available") &&
+    const statusMatches = showRented
+      ? property.status === "rented"
+      : property.status === "available";
 
-    (!zone || norm(p.zone).includes(zone)) &&
+    const zoneMatches =
+      !zone || norm(property.zone).includes(zone);
 
-    (!p.category || p.category === "largo" || p.category === "vacacional") &&
+    const categoryMatches =
+      property.category === "largo";
 
-    (!bedrooms || p.bedrooms === bedrooms) &&
-    (!kind || p.kind === kind) &&
-    Number(p.price) <= max &&
+    const bedroomsMatches =
+      !bedrooms || property.bedrooms === bedrooms;
 
-    (!pet || (p.amenities || []).some(a => norm(a) === "pet friendly")) &&
+    const kindMatches =
+      !kind || property.kind === kind;
 
-    (!term || [
-      p.name,
-      p.zone,
-      p.city,
-      p.description,
-      (p.amenities || []).join(" ")
-    ].join(" ").toLowerCase().includes(term)) &&
+    const operationMatches =
+      !operation || propertyOperation === operation;
 
-    [...activeAmenities].every(a =>
-      (p.amenities || []).includes(a)
-    )
-  );
+    let priceMatches = true;
 
-  const order = {
+    if (maxPrice === "mas25") {
+      priceMatches = price > 25000;
+    } else if (maxPrice) {
+      priceMatches = price <= Number(maxPrice);
+    }
+
+    const petMatches =
+      !pet ||
+      (pet === "tengo" && friendly) ||
+      (pet === "no_tengo" && !friendly);
+
+    const amenitiesMatch = [...activeAmenities].every(
+      amenity => (property.amenities || []).includes(amenity)
+    );
+
+    return (
+      statusMatches &&
+      zoneMatches &&
+      categoryMatches &&
+      bedroomsMatches &&
+      kindMatches &&
+      operationMatches &&
+      priceMatches &&
+      petMatches &&
+      amenitiesMatch
+    );
+  });
+
+  const bedroomOrder = {
     "Estudio": 0,
     "1 recámara": 1,
     "2 recámaras": 2,
@@ -152,179 +193,200 @@ function render() {
   };
 
   list.sort((a, b) =>
-    (order[a.bedrooms] ?? 99) - (order[b.bedrooms] ?? 99) ||
+    (bedroomOrder[a.bedrooms] ?? 99) -
+    (bedroomOrder[b.bedrooms] ?? 99) ||
     Number(a.price) - Number(b.price)
   );
 
   $("resultsCount").textContent =
     `${list.length} ${list.length === 1 ? "propiedad" : "propiedades"}`;
 
-  $("viewMode").textContent =
-    showRented ? "Propiedades rentadas" : "Disponibles";
+  $("viewMode").textContent = showRented
+    ? "Propiedades rentadas"
+    : "Propiedades disponibles";
 
   $("cards").innerHTML = list.length
-    ? list.map(p => `
-      <article class="property">
+    ? list.map(property => {
+        const images = (property.cover_url || "")
+          .split(/\r?\n/)
+          .map(url => imageUrl(url.trim()))
+          .filter(Boolean)
+          .slice(0, 5);
 
-        <div class="property-image"
-          data-images='${esc(JSON.stringify(
-            (p.cover_url || "")
-              .split(/\r?\n/)
-              .map(u => imageUrl(u.trim()))
-              .filter(Boolean)
-              .slice(0, 5)
-          ))}'
-          style="background-image:url('${esc(
-            imageUrl((p.cover_url || "").split(/\r?\n/)[0]?.trim()) ||
-            "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80"
-          )}')">
+        const firstImage = images[0] ||
+          "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80";
 
-          ${p.badge ? `<span class="tag">${esc(p.badge)}</span>` : ""}
+        const operationType = property.operation || "renta";
 
-          ${(p.cover_url || "").split(/\r?\n/).filter(u => u.trim()).length > 1
-            ? `
-              <button type="button" class="gallery-arrow gallery-prev">‹</button>
-              <button type="button" class="gallery-arrow gallery-next">›</button>
-              <span class="gallery-count">
-                1 / ${(p.cover_url || "").split(/\r?\n/).filter(u => u.trim()).length}
-              </span>
-            `
-            : ""
-          }
+        const priceLabel = operationType === "renta"
+          ? '<small>/ mes</small>'
+          : "";
 
-        </div>
+        const propertyName = property.name +
+          (property.unit ? " · " + property.unit : "");
 
-        <div class="property-body">
+        const whatsappNumber =
+          property.whatsapp || cfg.WHATSAPP || "";
 
-          <div class="property-meta">
-            ${esc(p.city)} · ${esc(p.zone)} · ${esc(p.kind)}
-            ${p.bedrooms ? " · " + esc(p.bedrooms) : ""}
-          </div>
+        const whatsappMessage = encodeURIComponent(
+          `Hola, me interesa ${property.name} en ${property.zone}. ¿Me compartís más información?`
+        );
 
-          <h3>
-            ${esc(p.name)}${p.unit ? " · " + esc(p.unit) : ""}
-          </h3>
+        return `
+          <article class="property">
 
-          <p>
-            ${esc(p.description || "Consultá para conocer más detalles.")}
-          </p>
+            <div
+              class="property-image"
+              data-images='${esc(JSON.stringify(images))}'
+              data-index="0"
+              style="background-image:url('${esc(firstImage)}')"
+            >
 
-          <div class="price">
-            ${money(p.price)} <small>/ mes</small>
-          </div>
+              ${property.badge
+                ? `<span class="tag">${esc(property.badge)}</span>`
+                : ""}
 
-          <div class="chips">
-            ${(p.amenities || [])
-              .slice(0, 5)
-              .map(a => `<span class="chip">${esc(a)}</span>`)
-              .join("")
-            }
-          </div>
+              ${images.length > 1
+                ? `
+                  <button type="button" class="gallery-arrow gallery-prev" aria-label="Foto anterior">‹</button>
+                  <button type="button" class="gallery-arrow gallery-next" aria-label="Foto siguiente">›</button>
+                  <span class="gallery-count">1 / ${images.length}</span>
+                `
+                : ""}
 
-          ${p.services
-            ? `<p>Incluye: ${esc(p.services)}</p>`
-            : ""
-          }
+            </div>
 
-          <div class="property-actions">
+            <div class="property-body">
 
-            <a target="_blank" rel="noreferrer"
-              href="https://wa.me/${esc(p.whatsapp || cfg.WHATSAPP || "")}?text=${encodeURIComponent(
-                "Hola, me interesa " + p.name + " en " + p.zone + ". ¿Me compartís más información?"
-              )}">
-              Consultar por WhatsApp
-            </a>
-
-            ${p.maps_url
-              ? `<a target="_blank" rel="noreferrer" href="${esc(p.maps_url)}">Ubicación ↗️</a>`
-              : ""
-            }
-
-            ${p.photos_url
-              ? `<a target="_blank" rel="noreferrer" href="${esc(p.photos_url)}">Fotos ↗️</a>`
-              : ""
-            }
-
-          </div>
-
-          ${isAdmin
-            ? `
-              <div class="admin-actions">
-                <button data-edit="${p.id}">Editar</button>
-                <button data-delete="${p.id}">Eliminar</button>
+              <div class="property-meta">
+                ${esc(property.city || "Tulum")}
+                · ${esc(property.zone)}
+                · ${esc(property.kind)}
+                ${property.bedrooms ? " · " + esc(property.bedrooms) : ""}
               </div>
-            `
-            : ""
-          }
 
-        </div>
-      </article>
-    `).join("")
+              <h3>${esc(propertyName)}</h3>
+
+              <div class="price">
+                ${money(property.price)}
+                ${priceLabel}
+              </div>
+
+              <p>${esc(property.description || "Consultá para conocer más detalles.")}</p>
+
+              <div class="chips">
+                ${(property.amenities || [])
+                  .slice(0, 5)
+                  .map(amenity => `<span class="chip">${esc(amenity)}</span>`)
+                  .join("")}
+              </div>
+
+              ${property.services
+                ? `<p>Incluye: ${esc(property.services)}</p>`
+                : ""}
+
+              <div class="property-actions">
+
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href="https://wa.me/${esc(whatsappNumber)}?text=${whatsappMessage}"
+                >
+                  Consultar por WhatsApp
+                </a>
+
+                ${property.maps_url
+                  ? `<a target="_blank" rel="noreferrer" href="${esc(property.maps_url)}">Ubicación →</a>`
+                  : ""}
+
+                ${property.photos_url
+                  ? `<a target="_blank" rel="noreferrer" href="${esc(property.photos_url)}">Fotos →</a>`
+                  : ""}
+
+              </div>
+
+              ${isAdmin
+                ? `
+                  <div class="admin-actions">
+                    <button type="button" data-edit="${esc(property.id)}">Editar</button>
+                    <button type="button" data-delete="${esc(property.id)}">Eliminar</button>
+                  </div>
+                `
+                : ""}
+
+            </div>
+          </article>
+        `;
+      }).join("")
     : '<div class="empty">No encontramos propiedades con esos filtros. Probá modificar tu búsqueda.</div>';
-
-  const avail = properties.filter(p => p.status === "available");
-
-  $("availableCount").textContent = avail.length;
-
-  if ($("cityCount")) {
-    $("cityCount").textContent =
-      new Set(avail.map(p => p.zone).filter(Boolean)).size;
-  }
-
-  if ($("fromPrice")) {
-    $("fromPrice").textContent = avail.length
-      ? money(Math.min(...avail.map(p => Number(p.price))))
-      : "—";
-  }
 }
 
+/* FILTROS */
+
 [
-  "search",
   "zone",
   "bedroomsFilter",
   "kind",
+  "operation",
   "maxPrice",
   "petFriendly"
 ].forEach(id => {
-  $(id).addEventListener(
-    id === "search" ? "input" : "change",
-    render
-  );
+  $(id).addEventListener("change", render);
 });
 
+$("applyFilters").onclick = render;
+
 $("clearFilters").onclick = () => {
-  $("search").value = "";
   $("zone").value = "";
   $("bedroomsFilter").value = "";
   $("kind").value = "";
+  $("operation").value = "";
   $("maxPrice").value = "";
   $("petFriendly").value = "";
 
   activeAmenities.clear();
 
-  document.querySelectorAll(".amenity").forEach(b =>
-    b.classList.remove("active")
-  );
+  document.querySelectorAll(".amenity").forEach(button => {
+    button.classList.remove("active");
+  });
 
   render();
 };
+
+/* PROPIEDADES RENTADAS: SOLO ADMIN */
+
+function updateRentedButton() {
+  $("rentedToggle").classList.toggle("hidden", !isAdmin);
+
+  if (!isAdmin) {
+    showRented = false;
+  }
+
+  $("rentedToggle").textContent = showRented
+    ? "Ver disponibles"
+    : "Ver rentados";
+}
 
 $("rentedToggle").onclick = () => {
+  if (!isAdmin) return;
+
   showRented = !showRented;
-
-  $("rentedToggle").textContent =
-    showRented ? "Ver disponibles" : "Ver rentados";
-
+  updateRentedButton();
   render();
 };
 
-$("adminOpen").onclick = () =>
-  isAdmin
-    ? $("adminBar").classList.toggle("hidden")
-    : $("authDialog").showModal();
+/* ACCESO ADMINISTRADOR */
 
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
+$("adminOpen").onclick = () => {
+  if (isAdmin) {
+    $("adminBar").classList.toggle("hidden");
+  } else {
+    $("authDialog").showModal();
+  }
+};
+
+$("loginForm").onsubmit = async event => {
+  event.preventDefault();
 
   if (!db) {
     $("loginError").textContent =
@@ -344,35 +406,45 @@ $("loginForm").onsubmit = async e => {
   }
 
   isAdmin = true;
+  showRented = false;
 
   $("authDialog").close();
   $("adminBar").classList.remove("hidden");
 
+  updateRentedButton();
   render();
 };
 
 $("logout").onclick = async () => {
-  await db?.auth.signOut();
+  if (db) {
+    await db.auth.signOut();
+  }
 
   isAdmin = false;
+  showRented = false;
 
   $("adminBar").classList.add("hidden");
 
+  updateRentedButton();
   render();
 };
 
+/* FORMULARIO ADMINISTRADOR */
+
 $("addProperty").onclick = () => openEditor();
 
-$("editorClose").onclick = $("cancelEdit").onclick = () =>
+$("editorClose").onclick = $("cancelEdit").onclick = () => {
   $("editorDialog").close();
+};
 
-function openEditor(p = null) {
+function openEditor(property = null) {
   $("propertyForm").reset();
 
-  $("propertyId").value = p?.id || "";
+  $("propertyId").value = property?.id || "";
 
-  $("formTitle").textContent =
-    p ? "Editar propiedad" : "Agregar propiedad";
+  $("formTitle").textContent = property
+    ? "Editar propiedad"
+    : "Agregar propiedad";
 
   const fields = {
     pName: "name",
@@ -390,23 +462,39 @@ function openEditor(p = null) {
     pMaps: "maps_url",
     pWhatsapp: "whatsapp",
     pCategory: "category",
+    pOperation: "operation",
     pStatus: "status",
     pBadge: "badge"
   };
 
-  for (const [id, k] of Object.entries(fields)) {
-    let v = p?.[k] ?? (
-      k === "city" ? "Tulum" :
-      k === "kind" ? "Departamento" :
-      k === "category" ? "largo" :
-      k === "status" ? "available" : ""
-    );
+  for (const [id, field] of Object.entries(fields)) {
+    let value = property?.[field] ?? "";
 
-    if (k === "amenities") {
-      v = (v || []).join(", ");
+    if (field === "city" && !value) {
+      value = "Tulum";
     }
 
-    $(id).value = v;
+    if (field === "kind" && !value) {
+      value = "Departamento";
+    }
+
+    if (field === "category" && !value) {
+      value = "largo";
+    }
+
+    if (field === "operation" && !value) {
+      value = "renta";
+    }
+
+    if (field === "status" && !value) {
+      value = "available";
+    }
+
+    if (field === "amenities") {
+      value = (value || []).join(", ");
+    }
+
+    $(id).value = value;
   }
 
   $("saveError").textContent = "";
@@ -414,8 +502,10 @@ function openEditor(p = null) {
   $("editorDialog").showModal();
 }
 
-$("cards").addEventListener("click", async e => {
-  const arrow = e.target.closest(".gallery-arrow");
+/* GALERÍA Y ACCIONES DE LAS TARJETAS */
+
+$("cards").addEventListener("click", async event => {
+  const arrow = event.target.closest(".gallery-arrow");
 
   if (arrow) {
     const box = arrow.closest(".property-image");
@@ -444,53 +534,73 @@ $("cards").addEventListener("click", async e => {
     return;
   }
 
-  const edit = e.target.closest("[data-edit]");
-  const del = e.target.closest("[data-delete]");
+  const editButton = event.target.closest("[data-edit]");
+  const deleteButton = event.target.closest("[data-delete]");
 
-  if (edit) {
-    openEditor(
-      properties.find(p => p.id === edit.dataset.edit)
+  if (editButton && isAdmin) {
+    const property = properties.find(
+      item => String(item.id) === editButton.dataset.edit
     );
+
+    if (property) {
+      openEditor(property);
+    }
   }
 
-  if (del && confirm("¿Eliminar esta propiedad? Esta acción no se puede deshacer.")) {
+  if (deleteButton && isAdmin) {
+    if (!confirm("¿Eliminar esta propiedad? Esta acción no se puede deshacer.")) {
+      return;
+    }
+
     const { error } = await db
       .from("properties")
       .delete()
-      .eq("id", del.dataset.delete);
+      .eq("id", deleteButton.dataset.delete);
 
     if (error) {
       alert(error.message);
     } else {
-      load();
+      await load();
     }
   }
 });
 
-$("propertyForm").onsubmit = async e => {
-  e.preventDefault();
+/* GUARDAR Y ACTUALIZAR PROPIEDADES */
+
+$("propertyForm").onsubmit = async event => {
+  event.preventDefault();
+
+  if (!db || !isAdmin) {
+    $("saveError").textContent =
+      "No hay una sesión de administrador activa.";
+    return;
+  }
 
   const id = $("propertyId").value;
 
   const row = {
-    name: $("pName").value,
-    unit: $("pUnit").value,
-    zone: $("pZone").value,
-    city: $("pCity").value,
+    name: $("pName").value.trim(),
+    unit: $("pUnit").value.trim(),
+    zone: $("pZone").value.trim(),
+    city: $("pCity").value.trim(),
     kind: $("pKind").value,
     bedrooms: $("pBedrooms").value,
     price: Number($("pPrice").value),
-    description: $("pDescription").value,
+    description: $("pDescription").value.trim(),
+
     amenities: $("pAmenities").value
       .split(",")
-      .map(x => x.trim())
+      .map(value => value.trim())
       .filter(Boolean),
-    services: $("pServices").value,
-    photos_url: $("pPhotos").value,
-    cover_url: $("pCover").value,
-    maps_url: $("pMaps").value,
-    whatsapp: $("pWhatsapp").value,
+
+    services: $("pServices").value.trim(),
+    photos_url: $("pPhotos").value.trim(),
+    cover_url: $("pCover").value.trim(),
+    maps_url: $("pMaps").value.trim(),
+    whatsapp: $("pWhatsapp").value.trim(),
+
     category: $("pCategory").value,
+    operation: $("pOperation").value || "renta",
     status: $("pStatus").value,
     badge: $("pBadge").value
   };
@@ -500,7 +610,8 @@ $("propertyForm").onsubmit = async e => {
     : await db.from("properties").insert(row);
 
   if (result.error) {
-    $("saveError").textContent = result.error.message;
+    $("saveError").textContent =
+      "No se pudo guardar: " + result.error.message;
     return;
   }
 
@@ -508,6 +619,10 @@ $("propertyForm").onsubmit = async e => {
 
   await load();
 };
+
+/* INICIO */
+
+updateRentedButton();
 
 (async () => {
   await load();
