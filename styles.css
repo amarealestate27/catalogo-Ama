@@ -1184,3 +1184,39 @@ dialog::backdrop {
   }
 
 }
+/* BOTÓN COPIAR PARA ENVIAR */
+
+.copy-property {
+  margin-top: 14px;
+}
+
+.copy-property-btn {
+  width: 100%;
+  padding: 12px 16px;
+  background: #f4ecdf;
+  border: 1px solid #d8c7b2;
+  border-radius: 6px;
+  color: #594331;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copy-property-btn:hover {
+  background: #594331;
+  color: #fff;
+}
+
+.copy-property-btn.copied {
+  background: #e6eee5;
+  border-color: #b9cbb5;
+  color: #36583a;
+}
+
+.copy-icon {
+  margin-right: 7px;
+  font-size: 15px;
+}
