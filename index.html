@@ -1,32 +1,32 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AMA Real Estate | Rentas en Tulum</title>
+<title>AMA Real Estate | Rentas y Ventas en Tulum</title>
 
-<meta name="description" content="Encontrá tu próximo hogar en Tulum. Conocé las propiedades disponibles en AMA Real Estate.">
+<meta name="description" content="Encontrá tu próximo hogar en Tulum. Departamentos, casas y propiedades en renta y venta con AMA Real Estate.">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="AMA Real Estate | Rentas en Tulum">
-<meta property="og:description" content="Encontrá tu próximo hogar en Tulum. Descubrí nuestras propiedades disponibles.">
+<meta property="og:title" content="AMA Real Estate | Tulum">
+<meta property="og:description" content="Encontrá tu próximo hogar en Tulum. Propiedades en renta y venta.">
 <meta property="og:url" content="https://amarealestate27.github.io/catalogo-Ama/">
 <meta property="og:image" content="https://amarealestate27.github.io/catalogo-Ama/ama-portada.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AMA Real Estate | Rentas en Tulum">
-<meta name="twitter:description" content="Encontrá tu próximo hogar en Tulum.">
-<meta name="twitter:image" content="https://amarealestate27.github.io/catalogo-Ama/ama-portada.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
+
 <header class="topbar">
   <a class="brand" href="#">
     <span class="brand-mark">AMA</span>
@@ -36,144 +36,379 @@
   <nav>
     <a href="#catalogo">Propiedades</a>
     <a href="#contacto">Contacto</a>
-    <button id="adminOpen" class="outline small">Admin</button>
+    <button id="adminOpen" class="outline small" type="button">Admin</button>
   </nav>
 </header>
+
 <main>
+
 <section class="hero">
   <div class="hero-image">
     <div class="hero-overlay"></div>
+
     <div class="hero-content">
       <p class="eyebrow">TULUM · QUINTANA ROO</p>
+
       <h1>AMA<br><em>REAL ESTATE</em></h1>
+
       <p>Encontrá tu próximo hogar en Tulum.</p>
-      <a class="dark-button" href="#catalogo">
-        Explorar propiedades <span>↗</span>
-      </a>
     </div>
-    <div class="hero-note">RENTAS · TULUM · QUINTANA ROO</div>
-  </div>
-</section>
-<section class="stats"><div><strong id="availableCount">—</strong><span>Propiedades disponibles</span></div></section>
-<section id="catalogo" class="catalog-section"><div class="section-heading"><div><p class="eyebrow">NUESTRA SELECCIÓN</p><h2>Propiedades en renta</h2><p class="muted">Encontrá el espacio ideal para tu próxima etapa.</p></div><button id="rentedToggle" class="outline">Ver rentados</button></div>
-<div class="filter-panel">
-  <div class="filter-intro">
-    <span>ENCONTRÁ TU LUGAR EN TULUM</span>
-    <h3>Buscá tu próximo hogar</h3>
-  </div>
 
-  <div class="filters">
-    <label class="filter-field search-field">
-      <span>BUSCAR</span>
-      <input id="search" placeholder="Zona, propiedad...">
-    </label>
-
-    <label class="filter-field">
-      <span>ZONA</span>
-      <select id="zone">
-        <option value="">Todas las zonas</option>
-        <option value="Centro">Centro</option>
-        <option value="Veleta">La Veleta</option>
-        <option value="Aldea Zama">Aldea Zama</option>
-        <option value="Tumben Kaa">Tumben Kaa</option>
-        <option value="Riviera">Riviera</option>
-        <option value="Región 15">Región 15</option>
-        <option value="Región 8">Región 8</option>
-      </select>
-    </label>
-
-    <label class="filter-field">
-      <span>RECÁMARAS</span>
-      <select id="bedroomsFilter">
-        <option value="">Todas</option>
-        <option value="Estudio">Estudio</option>
-        <option value="1 recámara">1 recámara</option>
-        <option value="2 recámaras">2 recámaras</option>
-        <option value="3 recámaras">3 recámaras</option>
-        <option value="4 recámaras">4 recámaras</option>
-      </select>
-    </label>
-
-    <label class="filter-field">
-      <span>TIPO</span>
-      <select id="kind">
-        <option value="">Todos los tipos</option>
-        <option>Departamento</option>
-        <option>Estudio</option>
-        <option>Casa</option>
-        <option>Villa</option>
-        <option>Habitación</option>
-      </select>
-    </label>
-
-    <label class="filter-field">
-      <span>PRECIO MÁXIMO</span>
-      <select id="maxPrice">
-        <option value="">Cualquier precio</option>
-        <option value="8000">Hasta $8,000</option>
-        <option value="12000">Hasta $12,000</option>
-        <option value="18000">Hasta $18,000</option>
-        <option value="25000">Hasta $25,000</option>
-        <option value="40000">Hasta $40,000</option>
-      </select>
-    </label>
-
-    <label class="filter-field">
-      <span>MASCOTAS</span>
-      <select id="petFriendly">
-        <option value="">Todas</option>
-        <option value="si">Pet friendly</option>
-      </select>
-    </label>
-
-    <div class="filter-buttons">
-      <button id="applyFilters" type="button">BUSCAR PROPIEDADES ↗</button>
-      <button id="clearFilters" class="text-button" type="button">Limpiar filtros</button>
+    <div class="hero-note">
+      RENTAS · VENTAS · TULUM · QUINTANA ROO
     </div>
   </div>
-</div>
-<div class="amenities" id="amenityFilters"></div><div class="results-line"><span id="resultsCount">Cargando propiedades...</span><span id="viewMode"></span></div>
-<div id="cards" class="cards"><div class="empty">Conectando el catálogo…</div></div>
 </section>
-<section id="contacto" class="contact"><p class="eyebrow">¿NO ENCONTRASTE LO QUE BUSCÁS?</p><h2>Hablemos de tu próximo hogar.</h2><p>Contanos qué necesitás y te ayudamos a encontrarlo.</p><a id="generalWhatsApp" class="light-button" href="https://wa.me/529845438962" target="_blank" rel="noreferrer">Contactar a AMA ↗</a> <a class="light-button" href="https://www.instagram.com/amarealestate25/" target="_blank" rel="noreferrer">Instagram ↗</a></section>
+
+<section id="catalogo" class="catalog-section">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">NUESTRA SELECCIÓN</p>
+      <h2>Propiedades en renta y venta</h2>
+      <p class="muted">Encontrá tu próximo hogar en Tulum.</p>
+    </div>
+
+    <button id="rentedToggle" class="outline hidden" type="button">
+      Ver rentados
+    </button>
+  </div>
+
+  <div class="filter-panel">
+
+    <div class="filter-intro">
+      <span>ENCONTRÁ TU LUGAR EN TULUM</span>
+      <h3>Buscá tu próximo hogar</h3>
+    </div>
+
+    <div class="filters">
+
+      <label class="filter-field">
+        <span>ZONA</span>
+        <select id="zone">
+          <option value="">Todas las zonas</option>
+          <option value="Centro">Centro</option>
+          <option value="Veleta">La Veleta</option>
+          <option value="Aldea Zama">Aldea Zama</option>
+          <option value="Tumben Kaa">Tumben Kaa</option>
+          <option value="Riviera">Riviera</option>
+          <option value="Región 15">Región 15</option>
+          <option value="Región 8">Región 8</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>RECÁMARAS</span>
+        <select id="bedroomsFilter">
+          <option value="">Todas</option>
+          <option value="Estudio">Estudio</option>
+          <option value="1 recámara">1 recámara</option>
+          <option value="2 recámaras">2 recámaras</option>
+          <option value="3 recámaras">3 recámaras</option>
+          <option value="4 recámaras">4 recámaras</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>TIPO DE PROPIEDAD</span>
+        <select id="kind">
+          <option value="">Todos los tipos</option>
+          <option value="Departamento">Departamento</option>
+          <option value="Casa">Casa</option>
+          <option value="Local comercial">Local comercial</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>TIPO DE OPERACIÓN</span>
+        <select id="operation">
+          <option value="">Renta y venta</option>
+          <option value="renta">Renta</option>
+          <option value="venta">Venta</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>PRECIO MÁXIMO</span>
+        <select id="maxPrice">
+          <option value="">Cualquier precio</option>
+          <option value="5000">Hasta $5,000</option>
+          <option value="8000">Hasta $8,000</option>
+          <option value="11000">Hasta $11,000</option>
+          <option value="15000">Hasta $15,000</option>
+          <option value="18000">Hasta $18,000</option>
+          <option value="21000">Hasta $21,000</option>
+          <option value="25000">Hasta $25,000</option>
+          <option value="mas25">Más de $25,000</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>MASCOTAS</span>
+        <select id="petFriendly">
+          <option value="">Indistinto</option>
+          <option value="tengo">Tengo mascotas</option>
+          <option value="no_tengo">No tengo mascotas</option>
+        </select>
+      </label>
+
+      <div class="filter-buttons">
+        <button id="applyFilters" type="button">
+          BUSCAR PROPIEDADES <span>→</span>
+        </button>
+
+        <button id="clearFilters" class="text-button" type="button">
+          Limpiar filtros
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="amenities" id="amenityFilters"></div>
+
+  <div class="results-line">
+    <span id="resultsCount">Cargando propiedades...</span>
+    <span id="viewMode"></span>
+  </div>
+
+  <div id="cards" class="cards">
+    <div class="empty">Conectando el catálogo…</div>
+  </div>
+
+</section>
+
+<section id="contacto" class="contact">
+  <p class="eyebrow">¿NO ENCONTRASTE LO QUE BUSCÁS?</p>
+
+  <h2>Hablemos de tu próximo hogar.</h2>
+
+  <p>Contanos qué necesitás y te ayudamos a encontrarlo.</p>
+
+  <a id="generalWhatsApp" class="light-button" href="https://wa.me/529845438962" target="_blank" rel="noreferrer">
+    Contactar a AMA <span>→</span>
+  </a>
+
+  <a class="light-button" href="https://www.instagram.com/amarealestate25/" target="_blank" rel="noreferrer">
+    Instagram <span>→</span>
+  </a>
+</section>
+
 </main>
+
 <footer class="ama-footer">
+
   <div class="footer-brand">
     <span class="footer-name">AMA</span>
     <span class="footer-subtitle">REAL ESTATE</span>
   </div>
-  <p>Rentas en Tulum · Quintana Roo</p>
+
+  <p>Rentas y ventas en Tulum · Quintana Roo</p>
+
   <div class="footer-bottom">
     <span>© <span id="year"></span> AMA Real Estate</span>
     <span>Encontrá tu próximo hogar.</span>
   </div>
+
 </footer>
 
-<dialog id="authDialog"><form method="dialog" class="dialog-card" id="loginForm"><button class="close" aria-label="Cerrar">×</button><p class="eyebrow">ACCESO PRIVADO</p><h2>Administración</h2><p class="muted">Ingresá con el correo y contraseña de administrador.</p><label>Correo<input id="email" type="email" autocomplete="username" required></label><label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label><p id="loginError" class="error"></p><button class="dark-button full" type="submit">Ingresar</button></form></dialog>
-<dialog id="editorDialog"><form id="propertyForm" class="dialog-card editor"><button type="button" class="close" id="editorClose">×</button><p class="eyebrow">PANEL ADMINISTRADOR</p><h2 id="formTitle">Agregar propiedad</h2><input type="hidden" id="propertyId">
-<div class="form-grid">
-<label>Nombre del condominio / propiedad<input id="pName" required placeholder="Ej. Aldea Zama Residences"></label><label>Unidad (opcional)<input id="pUnit" placeholder="Ej. 301"></label>
-<label>Zona<input id="pZone" required placeholder="Ej. La Veleta"></label><label>Ciudad<input id="pCity" value="Tulum" readonly></label>
-<label>Tipo<select id="pKind"><option>Departamento</option><option>Estudio</option><option>Casa</option><option>Villa</option><option>Habitación</option></select></label><label>Precio (MXN)<input id="pPrice" type="number" min="0" required placeholder="12000"></label>
-<label>Recámaras
-<select id="pBedrooms">
-<option value="Estudio">Estudio</option>
-<option value="1 recámara">1 recámara</option>
-<option value="2 recámaras">2 recámaras</option>
-<option value="3 recámaras">3 recámaras</option>
-<option value="4 recámaras">4 recámaras</option>
-</select>
-</label>
-<label class="wide">Descripción<textarea id="pDescription" rows="3" placeholder="Describí la propiedad..."></textarea></label>
-<label class="wide">Amenidades <input id="pAmenities" placeholder="Alberca, Gym, Pet friendly (separadas por coma)"></label>
-<label class="wide">Servicios incluidos<input id="pServices" placeholder="Mantenimiento, agua..."></label>
-<label>Link de carpeta de fotos<input id="pPhotos" type="url" placeholder="https://drive.google.com/..."></label><label class="wide">Fotos de portada (hasta 5, una URL por línea)
-<textarea id="pCover" rows="5" placeholder="Pegá aquí las URLs de Google Drive, una por línea"></textarea>
-</label>
-<label>Link de Google Maps<input id="pMaps" type="url" placeholder="https://maps.app.goo.gl/..."></label><label>WhatsApp (opcional)<input id="pWhatsapp" placeholder="529841234567"></label>
-<label>Modalidad<select id="pCategory"><option value="largo">Largo plazo</option><option value="vacacional">Vacacional</option></select></label><label>Estado<select id="pStatus"><option value="available">Disponible</option><option value="rented">Rentada</option></select></label>
-<label>Distintivo<select id="pBadge"><option value="">Ninguno</option><option value="Nuevo ingreso">Nuevo ingreso</option><option value="Bajo de precio">Bajo de precio</option><option value="Destacada">Destacada</option></select></label>
-</div><p id="saveError" class="error"></p><div class="form-actions"><button type="button" class="outline" id="cancelEdit">Cancelar</button><button class="dark-button" type="submit">Guardar propiedad</button></div></form></dialog>
-<div id="adminBar" class="admin-bar hidden"><span>Modo administrador activo</span><button id="addProperty" class="light-button">＋ Agregar propiedad</button><button id="logout" class="outline light-outline">Cerrar sesión</button></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js?v=41"></script>
-</body></html>
+<!-- ACCESO ADMINISTRADOR -->
+
+<dialog id="authDialog">
+  <form method="dialog" class="dialog-card" id="loginForm">
+
+    <button class="close" aria-label="Cerrar">×</button>
+
+    <p class="eyebrow">ACCESO PRIVADO</p>
+    <h2>Administración</h2>
+
+    <p class="muted">
+      Ingresá con el correo y contraseña de administrador.
+    </p>
+
+    <label>
+      Correo
+      <input id="email" type="email" autocomplete="username" required>
+    </label>
+
+    <label>
+      Contraseña
+      <input id="password" type="password" autocomplete="current-password" required>
+    </label>
+
+    <p id="loginError" class="error"></p>
+
+    <button class="dark-button full" type="submit">
+      Ingresar
+    </button>
+
+  </form>
+</dialog>
+
+<!-- FORMULARIO DE PROPIEDADES -->
+
+<dialog id="editorDialog">
+
+  <form id="propertyForm" class="dialog-card editor">
+
+    <button type="button" class="close" id="editorClose">×</button>
+
+    <p class="eyebrow">PANEL ADMINISTRADOR</p>
+    <h2 id="formTitle">Agregar propiedad</h2>
+
+    <input type="hidden" id="propertyId">
+
+    <div class="form-grid">
+
+      <label>
+        Nombre del condominio / propiedad
+        <input id="pName" required placeholder="Ej. Aldea Zama Residences">
+      </label>
+
+      <label>
+        Unidad (opcional)
+        <input id="pUnit" placeholder="Ej. 301">
+      </label>
+
+      <label>
+        Zona
+        <input id="pZone" required placeholder="Ej. La Veleta">
+      </label>
+
+      <label>
+        Ciudad
+        <input id="pCity" value="Tulum" readonly>
+      </label>
+
+      <label>
+        Tipo
+        <select id="pKind">
+          <option value="Departamento">Departamento</option>
+          <option value="Casa">Casa</option>
+          <option value="Local comercial">Local comercial</option>
+        </select>
+      </label>
+
+      <label>
+        Precio (MXN)
+        <input id="pPrice" type="number" min="0" required placeholder="12000">
+      </label>
+
+      <label>
+        Recámaras
+        <select id="pBedrooms">
+          <option value="Estudio">Estudio</option>
+          <option value="1 recámara">1 recámara</option>
+          <option value="2 recámaras">2 recámaras</option>
+          <option value="3 recámaras">3 recámaras</option>
+          <option value="4 recámaras">4 recámaras</option>
+        </select>
+      </label>
+
+      <label>
+        Tipo de operación
+        <select id="pOperation">
+          <option value="renta">Renta</option>
+          <option value="venta">Venta</option>
+        </select>
+      </label>
+
+      <label class="wide">
+        Descripción
+        <textarea id="pDescription" rows="3" placeholder="Describí la propiedad..."></textarea>
+      </label>
+
+      <label class="wide">
+        Amenidades
+        <input id="pAmenities" placeholder="Alberca, Gym, Pet friendly (separadas por coma)">
+      </label>
+
+      <label class="wide">
+        Servicios incluidos
+        <input id="pServices" placeholder="Mantenimiento, agua...">
+      </label>
+
+      <label>
+        Link de carpeta de fotos
+        <input id="pPhotos" type="url" placeholder="https://drive.google.com/...">
+      </label>
+
+      <label class="wide">
+        Fotos de portada (hasta 5, una URL por línea)
+        <textarea id="pCover" rows="5" placeholder="Pegá aquí las URLs de Google Drive, una por línea"></textarea>
+      </label>
+
+      <label>
+        Link de Google Maps
+        <input id="pMaps" type="url" placeholder="https://maps.app.goo.gl/...">
+      </label>
+
+      <label>
+        WhatsApp (opcional)
+        <input id="pWhatsapp" placeholder="529841234567">
+      </label>
+
+      <label>
+        Modalidad
+        <select id="pCategory">
+          <option value="largo">Largo plazo</option>
+          <option value="vacacional">Vacacional</option>
+        </select>
+      </label>
+
+      <label>
+        Estado
+        <select id="pStatus">
+          <option value="available">Disponible</option>
+          <option value="rented">Rentada</option>
+        </select>
+      </label>
+
+      <label>
+        Distintivo
+        <select id="pBadge">
+          <option value="">Ninguno</option>
+          <option value="Nuevo ingreso">Nuevo ingreso</option>
+          <option value="Bajo de precio">Bajo de precio</option>
+          <option value="Destacada">Destacada</option>
+        </select>
+      </label>
+
+    </div>
+
+    <p id="saveError" class="error"></p>
+
+    <div class="form-actions">
+      <button type="button" class="outline" id="cancelEdit">
+        Cancelar
+      </button>
+
+      <button class="dark-button" type="submit">
+        Guardar propiedad
+      </button>
+    </div>
+
+  </form>
+
+</dialog>
+
+<!-- BARRA DE ADMINISTRACIÓN -->
+
+<div id="adminBar" class="admin-bar hidden">
+  <span>Modo administrador activo</span>
+
+  <button id="addProperty" class="light-button" type="button">
+    ＋ Agregar propiedad
+  </button>
+
+  <button id="logout" class="outline light-outline" type="button">
+    Cerrar sesión
+  </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js?v=4"></script>
+
+</body>
+</html>
