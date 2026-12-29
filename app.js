@@ -38,25 +38,7 @@ $("generalWhatsApp").href =
     "Hola AMA Real Estate, estoy buscando una propiedad en Tulum."
   )}`;
 
-$("amenityFilters").innerHTML = amenitiesList
-  .map(a => `<button type="button" class="amenity" data-a="${a}">${a}</button>`)
-  .join("");
 
-$("amenityFilters").addEventListener("click", e => {
-  const button = e.target.closest("[data-a]");
-  if (!button) return;
-
-  const amenity = button.dataset.a;
-
-  if (activeAmenities.has(amenity)) {
-    activeAmenities.delete(amenity);
-  } else {
-    activeAmenities.add(amenity);
-  }
-
-  button.classList.toggle("active");
-  render();
-});
 
 function money(value) {
   return Number(value || 0).toLocaleString("es-MX", {
