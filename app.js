@@ -66,6 +66,101 @@ function isPetFriendly(property) {
   );
 }
 
+/* CREAR TEXTO PARA ENVIAR AL CLIENTE */
+
+function createPropertyMessage(property) {
+  const operationType = property.operation || "renta";
+
+  const propertyName =
+    property.name + (property.unit ? " · " + property.unit : "");
+
+  const lines = [
+    "AMA REAL ESTATE",
+    "",
+    operationType === "renta" ? "PROPIEDAD EN RENTA" : "PROPIEDAD EN VENTA",
+    "",
+    propertyName,
+    "",
+    `Precio: ${money(property.price)}${operationType === "renta" ? " MXN / mes" : " MXN"}`,
+    ""
+  ];
+
+  if (property.description) {
+    lines.push("DESCRIPCIÓN");
+    lines.push(property.description);
+    lines.push("");
+  }
+
+  const characteristics = [
+    property.kind,
+    property.bedrooms
+  ].filter(Boolean);
+
+  if (characteristics.length) {
+    lines.push("CARACTERÍSTICAS");
+    lines.push(characteristics.join(" · "));
+    lines.push("");
+  }
+
+  if (property.amenities && property.amenities.length) {
+    lines.push("SERVICIOS Y AMENIDADES");
+    property.amenities.forEach(item => lines.push("• " + item));
+    lines.push("");
+  }
+
+  if (property.services) {
+    lines.push("INCLUYE");
+    lines.push(property.services);
+    lines.push("");
+  }
+
+  lines.push("UBICACIÓN");
+  lines.push(
+    [property.zone, property.city || "Tulum"].filter(Boolean).join(", ")
+  );
+
+  if (property.maps_url) {
+    lines.push(property.maps_url);
+  }
+
+  if (property.photos_url) {
+    lines.push("");
+    lines.push("FOTOS DE LA PROPIEDAD");
+    lines.push(property.photos_url);
+  }
+
+  lines.push("");
+  lines.push("AMA Real Estate | Tu puerta al paraíso en Tulum");
+
+  return lines.join("\n");
+}
+
+/* COPIAR TEXTO */
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement("textarea");
+
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+
+  document.body.appendChild(textarea);
+  textarea.select();
+
+  const copied = document.execCommand("copy");
+
+  document.body.removeChild(textarea);
+
+  if (!copied) {
+    throw new Error("No se pudo copiar el texto.");
+  }
+}
+
 async function load() {
   if (!db) {
     $("cards").innerHTML =
@@ -281,6 +376,17 @@ function render() {
 
               </div>
 
+              <div class="copy-property">
+                <button
+                  type="button"
+                  class="copy-property-btn"
+                  data-copy="${esc(property.id)}"
+                >
+                  <span class="copy-icon">▣</span>
+                  Copiar para enviar
+                </button>
+              </div>
+
               ${isAdmin
                 ? `
                   <div class="admin-actions">
@@ -481,6 +587,37 @@ function openEditor(property = null) {
 /* GALERÍA Y ACCIONES DE LAS TARJETAS */
 
 $("cards").addEventListener("click", async event => {
+  const copyButton = event.target.closest("[data-copy]");
+
+  if (copyButton) {
+    const property = properties.find(
+      item => String(item.id) === copyButton.dataset.copy
+    );
+
+    if (!property) return;
+
+    try {
+      const message = createPropertyMessage(property);
+
+      await copyTextToClipboard(message);
+
+      const originalText = copyButton.innerHTML;
+
+      copyButton.innerHTML = "✓ Copiado correctamente";
+      copyButton.classList.add("copied");
+
+      setTimeout(() => {
+        copyButton.innerHTML = originalText;
+        copyButton.classList.remove("copied");
+      }, 2000);
+
+    } catch (error) {
+      alert("No se pudo copiar el texto. Intentá nuevamente.");
+    }
+
+    return;
+  }
+
   const arrow = event.target.closest(".gallery-arrow");
 
   if (arrow) {
@@ -603,4 +740,3 @@ updateRentedButton();
 (async () => {
   await load();
 })();
-
