@@ -425,16 +425,16 @@ button {
   letter-spacing: 1px;
 }
 .duration-label {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  padding: 9px 13px;
-  background: #594331;
-  color: #fff;
+  display: inline-block;
+  position: static;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #f4ecdf;
+  border: 1px solid #e2d2bd;
+  color: #594331;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1px;
-  z-index: 2;
 }
 .property-body {
   padding: 24px;
