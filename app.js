@@ -199,6 +199,9 @@ function render() {
           "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80";
 
         const operationType = property.operation || "renta";
+      const durationLabel = operationType === "renta"
+  ? '<span class="duration-label">LARGO PLAZO</span>'
+  : '<span class="duration-label">VENTA</span>';
 
         const priceLabel = operationType === "renta"
           ? '<small>/ mes</small>'
