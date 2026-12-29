@@ -16,16 +16,6 @@ const db = hasConfig
 
 const $ = id => document.getElementById(id);
 
-const amenitiesList = [
-  "Pet friendly",
-  "Jacuzzi",
-  "Alberca",
-  "Rooftop",
-  "Gym",
-  "Coworking",
-  "Lavandería"
-];
-
 let properties = [];
 let showRented = false;
 let isAdmin = false;
@@ -37,8 +27,6 @@ $("generalWhatsApp").href =
   `https://wa.me/${cfg.WHATSAPP || ""}?text=${encodeURIComponent(
     "Hola AMA Real Estate, estoy buscando una propiedad en Tulum."
   )}`;
-
-
 
 function money(value) {
   return Number(value || 0).toLocaleString("es-MX", {
@@ -199,12 +187,13 @@ function render() {
           "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80";
 
         const operationType = property.operation || "renta";
-      const durationLabel = operationType === "renta"
-  ? '<span class="duration-label">LARGO PLAZO</span>'
-  : '<span class="duration-label">VENTA</span>';
 
         const priceLabel = operationType === "renta"
           ? '<small>/ mes</small>'
+          : "";
+
+        const durationLabel = operationType === "renta"
+          ? '<div class="duration-label">LARGO PLAZO</div>'
           : "";
 
         const propertyName = property.name +
@@ -227,13 +216,10 @@ function render() {
               style="background-image:url('${esc(firstImage)}')"
             >
 
-              ${durationLabel
-  ? `<span class="duration-label">${durationLabel.includes("LARGO PLAZO") ? "LARGO PLAZO" : "VENTA"}</span>`
-  : ""}
+              ${property.badge
+                ? `<span class="tag">${esc(property.badge)}</span>`
+                : ""}
 
-${property.badge
-  ? `<span class="tag">${esc(property.badge)}</span>`
-  : ""}
               ${images.length > 1
                 ? `
                   <button type="button" class="gallery-arrow gallery-prev" aria-label="Foto anterior">‹</button>
@@ -272,6 +258,8 @@ ${property.badge
               ${property.services
                 ? `<p>Incluye: ${esc(property.services)}</p>`
                 : ""}
+
+              ${durationLabel}
 
               <div class="property-actions">
 
@@ -615,3 +603,4 @@ updateRentedButton();
 (async () => {
   await load();
 })();
+
